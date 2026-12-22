@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backend cost calculator</title>
+<meta name="claude:search" content="A calculator that compares the monthly bill for running an app backend on Mudbase, Supabase, Appwrite and Firebase, with email sending included. You set users, requests, database size, file storage, bandwidth and emails, and the bars re-rank with a line-by-line bill. White and navy page with blue bars.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1726);--ink:light-dark(#14213d,#f3f6fb);--soft:light-dark(#4a5568,#aebad0);--line:light-dark(#dfe3ec,#27324c);--panel:light-dark(#0e1726,#15203a);--accent:#4f7cff;--link:light-dark(#2851d8,#9db5ff);--bar:light-dark(#c3cbdb,#3a4868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:700;text-wrap:balance}h2{font-size:26px;line-height:1.15}
+a{color:var(--link)}button,input{font:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.band{padding:clamp(24px,3.6vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(820px,100vh)}
+.set{background:var(--panel);color:#f3f6fb;padding:clamp(24px,3.4vw,48px) clamp(16px,3.4vw,48px);display:grid;gap:18px;align-content:start}
+.out{padding:clamp(24px,3.4vw,48px) clamp(16px,3.4vw,48px);display:grid;gap:22px;align-content:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #4a5a80;background:none;color:#f3f6fb;cursor:pointer}.chips button[aria-pressed=true]{background:#f3f6fb;color:#0e1726;border-color:#f3f6fb;font-weight:600}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:2px 12px;align-items:center}.f label{font-weight:500}.f span{display:block;font-size:13.5px;font-weight:400;color:#aebad0}
+.f input[type=number]{width:100%;min-height:44px;font-size:16px;text-align:right;padding:0 10px;border-radius:8px;border:1px solid #4a5a80;background:#0e1726;color:#f3f6fb;font-variant-numeric:tabular-nums}
+.f input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:#7c9dff;margin:0}
+.r{border-top:1px solid var(--line);padding:14px 0 4px}.r summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}.r summary::-webkit-details-marker{display:none}
+.r b{font-size:18px}.r small{font-size:14px;color:var(--soft);font-weight:400}.r .n{font-size:clamp(24px,3vw,32px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}.r .n small{font-size:14px}
+.t{grid-column:1/-1;height:18px;margin-top:6px}.t i{display:block;height:100%;min-width:3px;background:var(--bar);border-radius:0 4px 4px 0;transition:width .25s}.m .t i{background:var(--accent)}
+.l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:10px 0 6px;font-size:15px;color:var(--soft)}.l>:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.nt{font-size:14px;color:var(--soft);padding-bottom:10px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:#2f5be0;color:#fff;font-weight:600;text-decoration:none}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+</style>
+<main class="top">
+<section class="set" aria-label="Your app">
+<div class="chips" id="chips"></div>
+<div id="fields" style="display:grid;gap:14px"></div>
+</section>
+<section class="out" aria-live="polite">
+<h1 id="head">What your backend costs each month</h1>
+<div id="rows"></div>
+<p><a class="go" href="https://www.mudbase.dev/pricing">See Mudbase plans</a></p>
+</section>
+</main>
+<style>.how{border-top:1px solid var(--line)}.how .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px}.how p{color:var(--soft);margin-top:8px}</style>
+<section class="band how"><div class="in">
+<div><h2>What is counted</h2><p>Each bill covers sign-in, database, file storage, bandwidth, functions and email. Supabase, Appwrite and Firebase bills include Resend for sending email. Mudbase plans already include it. We pick the cheapest plan that fits your numbers.</p><p>Mudbase makes this page. It is often not the cheapest for apps that send more than about 100 GB of data a month.</p></div>
+<div><h2>What is not</h2><p>Bigger database servers, function compute time, text messages, support plans and tax. Functions differ too: on Mudbase they calculate and return a value, and your own code reads and writes the database. Elsewhere a function can do both. One request is counted as 3 database reads and 0.3 writes for Appwrite and Firebase, which charge by the read and write.</p></div>
+<div><h2>Where prices come from</h2><p>Published pricing pages, checked on <span id="when"></span>: <span id="src"></span>. Found a mistake? The code is open: send a fix.</p></div>
+</div></section>
+<script>/*CALC*/</script>
+<script>{
+const B=BackendCost,$=i=>document.getElementById(i),KEY='mb-cost-1';
+const F=[['mau','Users a month','People who sign in',[100,500,1e3,5e3,1e4,25e3,5e4,1e5,2e5,5e5,1e6]],
+['requests','API requests','Calls your app makes to the backend',[1e4,5e4,1e5,5e5,1e6,2e6,5e6,1e7,2e7,5e7,1e8]],
+['functions','Function runs','Server code you wrote',[0,1e3,1e4,1e5,5e5,1e6,2e6,5e6,1e7,2e7]],
+['dbGb','Database, GB','Text and numbers, not files',[.1,.25,.5,1,2,3,5,8,10,20,50]],
+['storageGb','File storage, GB','Images, video, documents',[0,1,5,10,20,50,100,250,500,1e3,2e3]],
+['egressGb','Bandwidth, GB','Data sent to your users',[1,5,10,25,50,100,250,500,1e3,2e3]],
+['emails','Emails sent','Codes, receipts, newsletters',[0,100,1e3,3e3,1e4,2e4,5e4,1e5,2e5]]];
+const P={'Side project':[500,4e4,1e3,.1,1,2,100],'First customers':[3e3,4e5,5e4,.5,10,20,8e3],'Growing app':[2e4,3e6,2e5,1.8,60,120,2e4],'Large app':[12e4,3e7,5e6,9,600,900,15e4]};
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+let s=Object.fromEntries(F.map(([k],i)=>[k,P['First customers'][i]]));
+const load=o=>{if(o)for(const [k] of F)if(Number.isFinite(o[k])&&o[k]>=0)s[k]=o[k]};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+$('chips').innerHTML=Object.keys(P).map(n=>`<button type="button" data-p="${n}">${n}</button>`).join('');
+$('fields').innerHTML=F.map(([k,l,h,st])=>`<div class="f"><label for="${k}">${l}<span>${h}</span></label><input type="number" id="${k}" min="0" step="any" inputmode="decimal"><input type="range" id="${k}-r" min="0" max="${st.length-1}" step="1" aria-label="${l}"></div>`).join('');
+$('when').textContent=B.CHECKED;
+$('src').innerHTML=[['Mudbase','mudbase'],['Mudbase overage rates','mudbasePlans'],['Supabase','supabase'],['Appwrite','appwrite'],['Firebase','firebase'],['Firestore','firestore'],['Identity Platform','identity'],['Resend','resend']].map(([n,k])=>`<a href="${B.SOURCES[k]}">${n}</a>`).join(', ');
+const near=(st,v)=>st.reduce((b,x,i)=>Math.abs(Math.log1p(x*100)-Math.log1p(v*100))<Math.abs(Math.log1p(st[b]*100)-Math.log1p(v*100))?i:b,0);
+const open=new Set(['Mudbase']);
+function draw(skip){
+ for(const [k,,,st] of F){if(skip!==k)$(k).value=s[k];if(skip!==k+'-r')$(k+'-r').value=near(st,s[k]);$(k+'-r').setAttribute('aria-valuetext',s[k].toLocaleString('en-US'))}
+ for(const b of $('chips').children)b.setAttribute('aria-pressed',P[b.dataset.p].every((v,i)=>v===s[F[i][0]]));
+ const r=B.compare(s),max=Math.max(...r.map(x=>x.total||0),1),m=r.find(x=>x.name==='Mudbase'),w=r[0];
+ $('head').textContent=m.total==null?`${w.name} fits this at ${money(w.total)} a month`:r.every(x=>x.total===0)?'This runs free on all four':r.filter(x=>x.total===w.total).length>1?`${r.filter(x=>x.total===w.total).map(x=>x.name.split(' ')[0]).join(' and ')} cost the least here`:`${w.name} is cheapest here: ${money(w.total)} a month`;
+ $('rows').innerHTML=r.map(x=>`<details class="r${x.name==='Mudbase'?' m':''}" data-n="${x.name}"${open.has(x.name)?' open':''}><summary><b>${x.name} <small>${x.plan?x.plan+' plan'.repeat(!/Blaze/.test(x.plan)):''}</small></b><span class="n">${x.total==null?'Custom':money(x.total)+'<small> a month</small>'}</span><span class="t"><i style="width:${x.total==null?0:x.total/max*100}%"></i></span></summary>${x.lines.length?`<div class="l">${x.lines.map(l=>`<span>${l.label}</span><span>${money(Math.round(l.amount*100)/100)}</span>`).join('')}</div>`:''}<p class="nt">${x.note||''}</p></details>`).join('');
+ try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+}
+$('rows').addEventListener('toggle',e=>{const n=e.target.dataset.n;e.target.open?open.add(n):open.delete(n)},true);
+$('chips').addEventListener('click',e=>{const p=P[e.target.dataset.p];if(p){F.forEach(([k],i)=>s[k]=p[i]);draw()}});
+$('fields').addEventListener('input',e=>{const id=e.target.id,k=id.replace(/-r$/,''),f=F.find(x=>x[0]===k),v=id===k?parseFloat(e.target.value):f[3][+e.target.value];s[k]=Number.isFinite(v)&&v>=0?v:0;draw(id)});
+$('fields').addEventListener('focusout',()=>draw());
+const h=window.claude?.hot,go=d=>{load(d);draw()};h?.snapshot?.(()=>s);h?.ready?h.ready(go):go(h?.data);
+}</script></body></html>

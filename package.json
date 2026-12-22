@@ -1,0 +1,1 @@
+{ "name": "backend-cost-calculator", "version": "1.0.0", "description": "What your app's backend costs each month on Mudbase, Supabase, Appwrite and Firebase, email included.", "main": "calc.js", "scripts": { "build": "node build.js", "test": "node --test" }, "license": "MIT" }
